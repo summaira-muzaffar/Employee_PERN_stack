@@ -54,7 +54,7 @@ const App = () => {
   // The full list, used for the stats row. It shares the cache with the
   // unfiltered list query above, so it does not fetch twice.
   async function fetchAllEmployees() {
-    const res = await fetch(backendUrl);
+    const res = await authFetch(backendUrl);
     if (res.status === 401) { localStorage.removeItem('employee-hub-user'); setUser(null); return []; }
     const data = await res.json();
     if (!res.ok) {
@@ -72,7 +72,7 @@ const App = () => {
 
   const { data: allEmployees = [] } = useQuery({
     queryKey: ["employee_details", ""],
-    queryFn: fetchAllEmployees,
+    queryFn: fetchAllEmployees, enabled: !!user,
   });
 
 
