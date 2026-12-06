@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom';
 import { MdDelete } from "react-icons/md";
-import { FaRegEdit } from "react-icons/fa";
+import { FaRegEdit, FaSearch, FaUsers } from "react-icons/fa";
 import EmployeeModal from './EmployeeModal';
 import { useMutation } from '@tanstack/react-query';
 import { backendUrl } from '../App';
@@ -16,7 +17,6 @@ const roleStyles = {
 
 const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
   const [pendingDelete, setPendingDelete] = useState(null);
-
   const mutation = useMutation({
     mutationFn: async (id) => {
       const response = await fetch(`${backendUrl}/${id}`, {
@@ -40,8 +40,8 @@ const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
         context.previousData.forEach(([queryKey, data]) => {
           queryClient.setQueryData(queryKey, data);
         });
-        toast.error(error.message);
       }
+      toast.error(error.message);
     },
     onSuccess: () => {
       toast.success("Employee deleted");
@@ -56,14 +56,16 @@ const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
       <div className='bg-white rounded-3xl shadow-lg shadow-rose-100 text-center py-14 px-6'>
         {isFiltered ? (
           <>
-            <p className='text-4xl mb-3'>🔍</p>
+            <FaSearch className='text-3xl text-rose-300 mx-auto mb-3' />
             <p className='font-semibold text-rose-950'>No employees match your search</p>
             <p className='text-sm text-rose-400 mt-1'>Try a different name, email or role.</p>
-            <button onClick={onClearFilters} className='mt-5 px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold shadow-lg shadow-rose-200 hover:shadow-xl transition'>Clear search and filters</button>
+            <button onClick={onClearFilters} className='mt-5 px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white text-sm font-semibold shadow-lg shadow-rose-200 hover:opacity-90 transition'>
+              Clear search and filters
+            </button>
           </>
         ) : (
           <>
-            <p className='text-4xl mb-3'>🌸</p>
+            <FaUsers className='text-3xl text-rose-300 mx-auto mb-3' />
             <p className='font-semibold text-rose-950'>No employee data available</p>
             <p className='text-sm text-rose-400 mt-1'>Add your first employee to see them here.</p>
           </>
@@ -90,7 +92,7 @@ const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
             </thead>
             <tbody>
               {employees.map((item) => (
-                <tr key={item.id} className='text-sm text-rose-950 border-t border-rose-50 transition hover:bg-rose-50/60'>
+                <tr key={item.id} className='text-sm text-rose-950 border-t border-rose-50 transition hover:bg-rose-50'>
                   <td className='py-4 px-5 text-rose-400 font-semibold'>{item.id}</td>
                   <td className='py-4 px-5 font-semibold'>{item.name}</td>
                   <td className='py-4 px-5 text-rose-500'>{item.email}</td>
@@ -104,7 +106,7 @@ const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
                   <td className='py-4 px-5'>
                     <div className='flex items-center justify-end gap-2'>
                       <EmployeeModal data={item} type='update'>
-                        <button title='Edit employee' className='w-9 h-9 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center hover:bg-violet-200 hover:scale-105 transition'>
+                        <button title='Edit employee' className='w-9 h-9 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center hover:bg-violet-200 transition'>
                           <FaRegEdit />
                         </button>
                       </EmployeeModal>
@@ -112,7 +114,7 @@ const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
                         title='Delete employee'
                         onClick={() => setPendingDelete(item)}
                         disabled={mutation.isPending}
-                        className='w-9 h-9 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center hover:bg-rose-200 hover:scale-105 transition disabled:opacity-50'
+                        className='w-9 h-9 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center hover:bg-rose-200 transition disabled:opacity-50'
                       >
                         <MdDelete />
                       </button>
@@ -124,26 +126,27 @@ const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
           </table>
         </div>
       </div>
-
-      {pendingDelete && (
-        <div className='fixed inset-0 z-50 flex items-center justify-center p-4'>
-          <div onClick={() => setPendingDelete(null)} className='absolute inset-0 bg-rose-950/40 backdrop-blur-sm' />
-          <div className='relative w-full max-w-sm rounded-3xl bg-white shadow-2xl shadow-rose-200 p-6 text-center'>
-            <p className='text-4xl mb-3'>🗑️</p>
-            <h3 className='text-lg font-bold text-rose-950'>Delete {pendingDelete.name}?</h3>
-            <p className='text-sm text-rose-400 mt-1'>This will permanently remove this employee. You can&apos;t undo it.</p>
-            <div className='flex gap-3 mt-6'>
-              <button onClick={() => setPendingDelete(null)} className='flex-1 py-3 rounded-full bg-rose-100 text-rose-600 font-semibold hover:bg-rose-200 transition'>Cancel</button>
-              <button
-                onClick={() => { mutation.mutate(pendingDelete.id); setPendingDelete(null); }}
-                disabled={mutation.isPending}
-                className='flex-1 py-3 rounded-full bg-gradient-to-r from-rose-500 to-red-500 text-white font-semibold shadow-lg shadow-rose-200 hover:shadow-xl transition disabled:opacity-60'
-              >
-                Delete
-              </button>
+      {pendingDelete && createPortal(
+        <div className='fixed inset-0 z-50 overflow-y-auto'>
+          <div className='flex min-h-full items-center justify-center p-4'>
+            <div onClick={() => setPendingDelete(null)} className='fixed inset-0 bg-rose-950/40 backdrop-blur-sm' />
+            <div className='relative w-full max-w-sm rounded-3xl bg-white shadow-2xl shadow-rose-200 p-6 text-center'>
+              <h3 className='text-lg font-bold text-rose-950'>Delete {pendingDelete.name}?</h3>
+              <p className='text-sm text-rose-400 mt-1'>This will permanently remove this employee. You can&apos;t undo it.</p>
+              <div className='flex gap-3 mt-6'>
+                <button onClick={() => setPendingDelete(null)} className='flex-1 py-3 rounded-full bg-rose-100 text-rose-600 font-semibold hover:bg-rose-200 transition'>Cancel</button>
+                <button
+                  onClick={() => { mutation.mutate(pendingDelete.id); setPendingDelete(null); }}
+                  disabled={mutation.isPending}
+                  className='flex-1 py-3 rounded-full bg-gradient-to-r from-rose-500 to-red-500 text-white font-semibold hover:opacity-90 transition shadow-lg shadow-rose-200 disabled:opacity-50'
+                >
+                  Delete
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   )
