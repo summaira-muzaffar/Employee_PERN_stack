@@ -99,10 +99,10 @@ const App = () => {
     setRoleFilter("all");
   };
 
-
+  if (!user) return <Auth onAuth={(u) => { localStorage.setItem('employee-hub-user', JSON.stringify(u)); setUser(u); }} />;
   return (
     <div className='min-h-screen bg-gradient-to-br from-rose-50 via-pink-50 to-violet-100 p-4 sm:p-8'>
-    if (!user) return <Auth onAuth={(u) => { localStorage.setItem('employee-hub-user', JSON.stringify(u)); setUser(u); }} />;
+    {/* auth gate moved above return */}
     <div className='max-w-5xl mx-auto space-y-6'>
 
         {/* Header card */}
