@@ -4,7 +4,7 @@ import { MdDelete } from "react-icons/md";
 import { FaRegEdit, FaSearch, FaUsers } from "react-icons/fa";
 import EmployeeModal from './EmployeeModal';
 import { useMutation } from '@tanstack/react-query';
-import { backendUrl } from '../App';
+import { backendUrl } from '../App'; import { authFetch } from '../utils/auth';
 import { queryClient } from '../utils/queryClients';
 import toast from "react-hot-toast";
 
@@ -19,7 +19,7 @@ const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
   const [pendingDelete, setPendingDelete] = useState(null);
   const mutation = useMutation({
     mutationFn: async (id) => {
-      const response = await fetch(`${backendUrl}/${id}`, {
+      const response = await authFetch(`${backendUrl}/${id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" }
       });

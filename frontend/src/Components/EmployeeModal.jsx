@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
 import { createPortal } from 'react-dom';
-import { backendUrl } from '../App'
+import { backendUrl } from '../App'; import { authFetch } from '../utils/auth';
 import { queryClient } from '../utils/queryClients'
 import { useMutation } from '@tanstack/react-query';
 import toast from "react-hot-toast";
+
 
 const EmployeeModal = ({ children, type = "add", data }) => {
   const [open, setOpen] = useState(false);
@@ -22,7 +23,7 @@ const EmployeeModal = ({ children, type = "add", data }) => {
 
   const addMutation = useMutation({
     mutationFn: async (payload) => {
-      const res = await fetch(backendUrl, {
+      const res = await authFetch(backendUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -45,7 +46,7 @@ const EmployeeModal = ({ children, type = "add", data }) => {
 
   const updateMutation = useMutation({
     mutationFn: async (payload) => {
-      const res = await fetch(`${backendUrl}/${payload.id}`, {
+      const res = await authFetch(`${backendUrl}/${payload.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
