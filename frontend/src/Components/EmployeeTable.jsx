@@ -7,6 +7,13 @@ import { backendUrl } from '../App';
 import { queryClient } from '../utils/queryClients';
 import toast from "react-hot-toast";
 
+const roleStyles = {
+  Developer: 'bg-violet-100 text-violet-700',
+  Designer: 'bg-pink-100 text-pink-700',
+  Manager: 'bg-amber-100 text-amber-700',
+  HR: 'bg-emerald-100 text-emerald-700',
+};
+
 const EmployeeTable = ({ employees }) => {
 
   const mutation = useMutation({
@@ -16,37 +23,28 @@ const EmployeeTable = ({ employees }) => {
         headers: { "Content-Type": "application/json" }
       });
       const results = await response.json();
-
       if (!response.ok) throw new Error(results.error)
-
       return results
     },
-
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ["employee_details"] });
-
       const previousData = queryClient.getQueriesData({ queryKey: ["employee_details"] });
-
       queryClient.setQueriesData({ queryKey: ["employee_details"] }, (old) =>
         old ? old.filter((emp) => emp.id !== id) : old
       );
-
       return { previousData };
     },
-
     onError: (error, id, context) => {
       if (context?.previousData) {
         context.previousData.forEach(([queryKey, data]) => {
           queryClient.setQueryData(queryKey, data);
         });
+        toast.error(error.message);
       }
-      toast.error(error.message);
     },
-
     onSuccess: () => {
       toast.success("Employee deleted");
     },
-
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["employee_details"] });
     },
@@ -54,47 +52,57 @@ const EmployeeTable = ({ employees }) => {
 
   if (!employees?.length) {
     return (
-      <div>No employee data available</div>
+      <div className='bg-white rounded-3xl shadow-lg shadow-rose-100 text-center py-14 px-6'>
+        <p className='text-4xl mb-3'>🌸</p>
+        <p className='font-semibold text-rose-950'>No employee data available</p>
+        <p className='text-sm text-rose-400 mt-1'>Add your first employee to see them here.</p>
+      </div>
     )
   }
 
   return (
-    <div className='w-full overflow-x-auto'>
-      <div className='min-w-225 bg-gray-100 rounded-xl p-6'>
+    <div className='bg-white rounded-3xl shadow-lg shadow-rose-100 overflow-hidden'>
+      <div className='w-full overflow-x-auto'>
         <table className='w-full'>
           <thead>
-            <tr className='text-left text-sm text-gray-600'>
-              <th className='py-3 px-4'>ID</th>
-              <th className='py-3 px-4'>Name</th>
-              <th className='py-3 px-4'>Email</th>
-              <th className='py-3 px-4'>Age</th>
-              <th className='py-3 px-4'>Role</th>
-              <th className='py-3 px-4'>Salary</th>
-              <th className='py-3 px-4'>Action</th>
+            <tr className='text-left text-sm text-white bg-gradient-to-r from-rose-400 to-violet-400'>
+              <th className='py-4 px-5 font-semibold'>ID</th>
+              <th className='py-4 px-5 font-semibold'>Name</th>
+              <th className='py-4 px-5 font-semibold'>Email</th>
+              <th className='py-4 px-5 font-semibold'>Age</th>
+              <th className='py-4 px-5 font-semibold'>Role</th>
+              <th className='py-4 px-5 font-semibold'>Salary</th>
+              <th className='py-4 px-5 font-semibold text-right'>Actions</th>
             </tr>
           </thead>
           <tbody>
             {employees.map((item) => (
-              <tr key={item.id} className='text-sm text-gray-700 rounded-2xl transition hover:bg-gray-200/60 shadow-[inset_1px_1px_2px_#e5e5e5]'>
-                <td className='py-4 px-4'>{item.id}</td>
-                <td className='py-4 px-4'>{item.name}</td>
-                <td className='py-4 px-4'>{item.email}</td>
-                <td className='py-4 px-4'>{item.age}</td>
-                <td className='py-4 px-4'>{item.role}</td>
-                <td className='py-4 px-4'>{item.salary}</td>
-                <td className='py-4 px-4'>
-                  <div className='flex items-center gap-4'>
+              <tr key={item.id} className='text-sm text-rose-950 border-t border-rose-50 transition hover:bg-rose-50/60'>
+                <td className='py-4 px-5 text-rose-400 font-semibold'>{item.id}</td>
+                <td className='py-4 px-5 font-semibold'>{item.name}</td>
+                <td className='py-4 px-5 text-rose-500'>{item.email}</td>
+                <td className='py-4 px-5'>{item.age}</td>
+                <td className='py-4 px-5'>
+                  <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${roleStyles[item.role] || 'bg-sky-100 text-sky-700'}`}>
+                    {item.role}
+                  </span>
+                </td>
+                <td className='py-4 px-5 font-semibold'>{item.salary != null ? `$${Number(item.salary).toLocaleString()}` : '—'}</td>
+                <td className='py-4 px-5'>
+                  <div className='flex items-center justify-end gap-2'>
+                    <EmployeeModal data={item} type='update'>
+                      <button title='Edit employee' className='w-9 h-9 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center hover:bg-violet-200 hover:scale-105 transition'>
+                        <FaRegEdit />
+                      </button>
+                    </EmployeeModal>
                     <button
+                      title='Delete employee'
                       onClick={() => mutation.mutate(item.id)}
                       disabled={mutation.isPending}
-                      className='p-2 rounded-lg bg-gray-100 shadow-[3px_3px_6px_#c5c5c5,-3px_-3px_6px_#ffffff] hover:shadow-inner text-red-600 transition disabled:opacity-50 disabled:cursor-not-allowed'
+                      className='w-9 h-9 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center hover:bg-rose-200 hover:scale-105 transition disabled:opacity-50'
                     >
                       <MdDelete />
                     </button>
-                    <EmployeeModal data={item} type='update'>
-                      <button className='p-2 rounded-lg bg-gray-100 shadow-[3px_3px_6px_#c5c5c5,-3px_-3px_6px_#ffffff] hover:shadow-inner text-green-600 transition'><FaRegEdit /></button>
-                    </EmployeeModal>
-
                   </div>
                 </td>
               </tr>
