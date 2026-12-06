@@ -91,7 +91,7 @@ const EmployeeModal = ({ children, type = "add", data }) => {
       {open && (
         <div className='fixed inset-0 z-50 flex items-center justify-center p-4'>
           <div onClick={() => setOpen(false)} className='absolute inset-0 bg-rose-950/40 backdrop-blur-sm' />
-          <div className='relative w-full max-w-md rounded-3xl bg-white shadow-2xl shadow-rose-200 overflow-hidden'>
+          <div className='relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl shadow-rose-200'>
             <div className='flex items-center justify-between px-6 py-5 bg-gradient-to-r from-rose-400 to-violet-400 text-white'>
               <div>
                 <h2 className='text-xl font-bold'>{type === "add" ? "Add Employee" : "Update Employee"}</h2>
