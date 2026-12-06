@@ -1,45 +1,179 @@
 # Employee Management System (PERN Stack)
 
-A full-stack CRUD application for managing employee records, built with **PostgreSQL, Express, React, and Node.js**.
+## What it does
 
-## Features
+A full-stack CRUD application for managing employee records.
 
-- Create, view, update, and delete employee records
-- Search employees
-- Fields tracked: name, email, age, role (Developer / Manager / Sales / Admin / Intern), and salary
-- RESTful API backend with a React + Tailwind CSS frontend
+- CRUD means create, read, update, and delete.
+- Full-stack means it has both a backend (the server and database) and a frontend (the web page people use).
+- Create, view, update, and delete employee records.
+- Search employees.
+- Fields tracked: name, email, age, role (Developer / Manager / Sales / Admin / Intern), and salary.
+- RESTful API backend with a React + Tailwind CSS frontend.
+- A RESTful API is a set of web addresses the frontend calls to read and change data.
 
-## Tech Stack
+## Tech stack
 
-**Backend**
+### Backend
+
 - Node.js + Express 5
 - Prisma ORM (PostgreSQL)
+- An ORM is a tool that lets code talk to the database without writing raw SQL.
 - dotenv, cors, body-parser
 
-**Frontend**
+### Frontend
+
 - React 19 + Vite
 - Tailwind CSS
 - TanStack Query
 - React Hot Toast, React Icons
 
-**Infrastructure**
+### Infrastructure
+
 - Docker + Docker Compose (multi-stage builds, healthchecks)
+- Docker runs each part of the app in its own container, a small isolated box.
 - Nginx (serves the frontend build, reverse-proxies `/api/` to the backend)
+- Nginx is a web server that sits in front of the app and routes requests.
 
-## Project Structure
+## How to run it
 
+### Prerequisites
+
+Choose one setup path:
+
+- **Docker**: Docker + Docker Compose. No local Node.js or Postgres needed.
+- **Manual**: Node.js (v18+ recommended), PostgreSQL installed and running, npm.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/summaira-muzaffar/Employee_PERN_stack.git
+cd employee-pern-stack
 ```
+
+### Option A: Run with Docker (recommended)
+
+Copy the example env file and fill in your own values:
+
+```bash
+cp .env.example .env
+```
+
+```text
+POSTGRES_USER=your_postgres_username
+POSTGRES_PASSWORD=<redacted>
+POSTGRES_DB=your_database_name
+```
+
+Build and start all three services (postgres, backend, frontend):
+
+```bash
+docker compose up --build
+```
+
+- Frontend: `http://localhost:5173`
+- Backend API: proxied through the frontend at `http://localhost:5173/api/employee` (not exposed on its own host port)
+- Postgres migrations run automatically on backend startup via `entrypoint.sh`
+- A migration is a script that creates or changes the database tables.
+
+To stop everything:
+
+```bash
+docker compose down
+```
+
+Add `-v` to also wipe the Postgres data volume (`docker compose down -v`).
+
+### Option B: Run manually (without Docker)
+
+#### Backend setup
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file in `backend/` with:
+
+```text
+PG_USER=your_postgres_username
+PG_HOST=localhost
+PG_DATABASE=your_database_name
+PG_PORT=5432
+PG_PASSWORD=<redacted>
+DATABASE_URL=<redacted>
+```
+
+Run database migrations:
+
+```bash
+npx prisma migrate dev
+```
+
+Start the backend server:
+
+```bash
+npm run server   # runs with nodemon (auto-restart on changes)
+# or
+npm start        # runs with node
+```
+
+The API will be available at `http://localhost:4000`.
+
+#### Frontend setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The app will be available at `http://localhost:5173`.
+
+## Results
+
+The original README gives no measured results or test numbers, only the setup and API. No results are invented here.
+
+## API endpoints
+
+Base URL: `/api/employee`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Get all employees |
+| GET | `/search?q=` | Search employees |
+| GET | `/:id` | Get a single employee |
+| POST | `/` | Create a new employee |
+| PUT | `/:id` | Update an employee |
+| DELETE | `/:id` | Delete an employee |
+
+## Database schema
+
+`employee_details` table:
+
+| Field | Type |
+|---|---|
+| `id` | Auto-incrementing primary key |
+| `name` | String (max 50 chars) |
+| `email` | Unique string (max 50 chars) |
+| `age` | Small integer |
+| `role` | Enum: `Developer`, `Manager`, `Sales`, `Admin`, `Intern` |
+| `salary` | Decimal(8,2) |
+
+## Project structure
+
+```text
 employee-pern-stack/
 ├── backend/
 │   ├── controllers/       # Request handlers
 │   ├── models/            # Data models
-│   ├── routes/             # API route definitions
-│   ├── services/           # Business logic / DB queries
+│   ├── routes/            # API route definitions
+│   ├── services/          # Business logic / DB queries
 │   ├── prisma/
 │   │   └── schema.prisma   # Database schema
 │   ├── utils/
 │   │   └── prismaClient.js # DB connection helper
-│   ├── Dockerfile           # Multi-stage build (deps → build → production)
+│   ├── Dockerfile           # Multi-stage build (deps, build, production)
 │   ├── entrypoint.sh        # Runs Prisma migrations, then starts the server
 │   └── server.js           # App entry point
 ├── frontend/
@@ -54,110 +188,6 @@ employee-pern-stack/
 ├── docker-compose.dev.yml   # Dev-oriented compose overrides
 └── .env.example             # Template for Docker environment variables
 ```
-
-## Prerequisites
-
-Choose one setup path:
-
-- **Docker**: Docker + Docker Compose — no local Node.js or Postgres needed
-- **Manual**: Node.js (v18+ recommended), PostgreSQL installed and running, npm
-
-## Getting Started
-
-### 1. Clone the repository
-```bash
-git clone <your-repo-url>
-cd employee-pern-stack
-```
-
-### Option A: Run with Docker (recommended)
-
-Copy the example env file and fill in your own values:
-```bash
-cp .env.example .env
-```
-```
-POSTGRES_USER=your_postgres_username
-POSTGRES_PASSWORD=your_postgres_password
-POSTGRES_DB=your_database_name
-```
-
-Build and start all three services (postgres, backend, frontend):
-```bash
-docker compose up --build
-```
-
-- Frontend: `http://localhost:5173`
-- Backend API: proxied through the frontend at `http://localhost:5173/api/employee` (not exposed on its own host port)
-- Postgres migrations run automatically on backend startup via `entrypoint.sh`
-
-To stop everything:
-```bash
-docker compose down
-```
-Add `-v` to also wipe the Postgres data volume (`docker compose down -v`).
-
-### Option B: Run manually (without Docker)
-
-#### Backend setup
-```bash
-cd backend
-npm install
-```
-
-Create a `.env` file in `backend/` with:
-```
-PG_USER=your_postgres_username
-PG_HOST=localhost
-PG_DATABASE=your_database_name
-PG_PORT=5432
-PG_PASSWORD=your_postgres_password
-DATABASE_URL=postgresql://user:password@localhost:5432/your_database_name
-```
-
-Run database migrations:
-```bash
-npx prisma migrate dev
-```
-
-Start the backend server:
-```bash
-npm run server   # runs with nodemon (auto-restart on changes)
-# or
-npm start        # runs with node
-```
-The API will be available at `http://localhost:4000`.
-
-#### Frontend setup
-```bash
-cd frontend
-npm install
-npm run dev
-```
-The app will be available at `http://localhost:5173`.
-
-## API Endpoints
-
-Base URL: `/api/employee`
-
-| Method | Endpoint         | Description              |
-|--------|------------------|---------------------------|
-| GET    | `/`              | Get all employees         |
-| GET    | `/search?q=`     | Search employees          |
-| GET    | `/:id`           | Get a single employee     |
-| POST   | `/`              | Create a new employee     |
-| PUT    | `/:id`           | Update an employee        |
-| DELETE | `/:id`           | Delete an employee        |
-
-## Database Schema
-
-`employee_details` table:
-- `id` — auto-incrementing primary key
-- `name` — string (max 50 chars)
-- `email` — unique string (max 50 chars)
-- `age` — small integer
-- `role` — enum: `Developer`, `Manager`, `Sales`, `Admin`, `Intern`
-- `salary` — decimal(8,2)
 
 ## License
 
