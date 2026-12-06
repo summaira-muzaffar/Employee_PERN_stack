@@ -1,2 +1,16 @@
 @import "tailwindcss";
-@source "../src";
+
+@theme {
+  --font-sans: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #fdf2f5;
+  font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+
+
+
+
+
