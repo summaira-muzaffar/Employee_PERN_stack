@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { MdDelete } from "react-icons/md";
 import { FaRegEdit } from "react-icons/fa";
 import EmployeeModal from './EmployeeModal';
@@ -14,7 +14,8 @@ const roleStyles = {
   HR: 'bg-emerald-100 text-emerald-700',
 };
 
-const EmployeeTable = ({ employees }) => {
+const EmployeeTable = ({ employees, isFiltered = false, onClearFilters }) => {
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const mutation = useMutation({
     mutationFn: async (id) => {
@@ -53,64 +54,98 @@ const EmployeeTable = ({ employees }) => {
   if (!employees?.length) {
     return (
       <div className='bg-white rounded-3xl shadow-lg shadow-rose-100 text-center py-14 px-6'>
-        <p className='text-4xl mb-3'>🌸</p>
-        <p className='font-semibold text-rose-950'>No employee data available</p>
-        <p className='text-sm text-rose-400 mt-1'>Add your first employee to see them here.</p>
+        {isFiltered ? (
+          <>
+            <p className='text-4xl mb-3'>🔍</p>
+            <p className='font-semibold text-rose-950'>No employees match your search</p>
+            <p className='text-sm text-rose-400 mt-1'>Try a different name, email or role.</p>
+            <button onClick={onClearFilters} className='mt-5 px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold shadow-lg shadow-rose-200 hover:shadow-xl transition'>Clear search and filters</button>
+          </>
+        ) : (
+          <>
+            <p className='text-4xl mb-3'>🌸</p>
+            <p className='font-semibold text-rose-950'>No employee data available</p>
+            <p className='text-sm text-rose-400 mt-1'>Add your first employee to see them here.</p>
+          </>
+        )}
       </div>
     )
   }
 
   return (
-    <div className='bg-white rounded-3xl shadow-lg shadow-rose-100 overflow-hidden'>
-      <div className='w-full overflow-x-auto'>
-        <table className='w-full'>
-          <thead>
-            <tr className='text-left text-sm text-white bg-gradient-to-r from-rose-400 to-violet-400'>
-              <th className='py-4 px-5 font-semibold'>ID</th>
-              <th className='py-4 px-5 font-semibold'>Name</th>
-              <th className='py-4 px-5 font-semibold'>Email</th>
-              <th className='py-4 px-5 font-semibold'>Age</th>
-              <th className='py-4 px-5 font-semibold'>Role</th>
-              <th className='py-4 px-5 font-semibold'>Salary</th>
-              <th className='py-4 px-5 font-semibold text-right'>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {employees.map((item) => (
-              <tr key={item.id} className='text-sm text-rose-950 border-t border-rose-50 transition hover:bg-rose-50/60'>
-                <td className='py-4 px-5 text-rose-400 font-semibold'>{item.id}</td>
-                <td className='py-4 px-5 font-semibold'>{item.name}</td>
-                <td className='py-4 px-5 text-rose-500'>{item.email}</td>
-                <td className='py-4 px-5'>{item.age}</td>
-                <td className='py-4 px-5'>
-                  <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${roleStyles[item.role] || 'bg-sky-100 text-sky-700'}`}>
-                    {item.role}
-                  </span>
-                </td>
-                <td className='py-4 px-5 font-semibold'>{item.salary != null ? `$${Number(item.salary).toLocaleString()}` : '—'}</td>
-                <td className='py-4 px-5'>
-                  <div className='flex items-center justify-end gap-2'>
-                    <EmployeeModal data={item} type='update'>
-                      <button title='Edit employee' className='w-9 h-9 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center hover:bg-violet-200 hover:scale-105 transition'>
-                        <FaRegEdit />
-                      </button>
-                    </EmployeeModal>
-                    <button
-                      title='Delete employee'
-                      onClick={() => mutation.mutate(item.id)}
-                      disabled={mutation.isPending}
-                      className='w-9 h-9 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center hover:bg-rose-200 hover:scale-105 transition disabled:opacity-50'
-                    >
-                      <MdDelete />
-                    </button>
-                  </div>
-                </td>
+    <>
+      <div className='bg-white rounded-3xl shadow-lg shadow-rose-100 overflow-hidden'>
+        <div className='w-full overflow-x-auto'>
+          <table className='w-full'>
+            <thead>
+              <tr className='text-left text-sm text-white bg-gradient-to-r from-rose-400 to-violet-400'>
+                <th className='py-4 px-5 font-semibold'>ID</th>
+                <th className='py-4 px-5 font-semibold'>Name</th>
+                <th className='py-4 px-5 font-semibold'>Email</th>
+                <th className='py-4 px-5 font-semibold'>Age</th>
+                <th className='py-4 px-5 font-semibold'>Role</th>
+                <th className='py-4 px-5 font-semibold'>Salary</th>
+                <th className='py-4 px-5 font-semibold text-right'>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {employees.map((item) => (
+                <tr key={item.id} className='text-sm text-rose-950 border-t border-rose-50 transition hover:bg-rose-50/60'>
+                  <td className='py-4 px-5 text-rose-400 font-semibold'>{item.id}</td>
+                  <td className='py-4 px-5 font-semibold'>{item.name}</td>
+                  <td className='py-4 px-5 text-rose-500'>{item.email}</td>
+                  <td className='py-4 px-5'>{item.age}</td>
+                  <td className='py-4 px-5'>
+                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${roleStyles[item.role] || 'bg-sky-100 text-sky-700'}`}>
+                      {item.role}
+                    </span>
+                  </td>
+                  <td className='py-4 px-5 font-semibold'>{item.salary != null ? `$${Number(item.salary).toLocaleString()}` : '—'}</td>
+                  <td className='py-4 px-5'>
+                    <div className='flex items-center justify-end gap-2'>
+                      <EmployeeModal data={item} type='update'>
+                        <button title='Edit employee' className='w-9 h-9 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center hover:bg-violet-200 hover:scale-105 transition'>
+                          <FaRegEdit />
+                        </button>
+                      </EmployeeModal>
+                      <button
+                        title='Delete employee'
+                        onClick={() => setPendingDelete(item)}
+                        disabled={mutation.isPending}
+                        className='w-9 h-9 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center hover:bg-rose-200 hover:scale-105 transition disabled:opacity-50'
+                      >
+                        <MdDelete />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+
+      {pendingDelete && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center p-4'>
+          <div onClick={() => setPendingDelete(null)} className='absolute inset-0 bg-rose-950/40 backdrop-blur-sm' />
+          <div className='relative w-full max-w-sm rounded-3xl bg-white shadow-2xl shadow-rose-200 p-6 text-center'>
+            <p className='text-4xl mb-3'>🗑️</p>
+            <h3 className='text-lg font-bold text-rose-950'>Delete {pendingDelete.name}?</h3>
+            <p className='text-sm text-rose-400 mt-1'>This will permanently remove this employee. You can&apos;t undo it.</p>
+            <div className='flex gap-3 mt-6'>
+              <button onClick={() => setPendingDelete(null)} className='flex-1 py-3 rounded-full bg-rose-100 text-rose-600 font-semibold hover:bg-rose-200 transition'>Cancel</button>
+              <button
+                onClick={() => { mutation.mutate(pendingDelete.id); setPendingDelete(null); }}
+                disabled={mutation.isPending}
+                className='flex-1 py-3 rounded-full bg-gradient-to-r from-rose-500 to-red-500 text-white font-semibold shadow-lg shadow-rose-200 hover:shadow-xl transition disabled:opacity-60'
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
