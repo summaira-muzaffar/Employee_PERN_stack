@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import EmployeeTable from './Components/EmployeeTable';
 import EmployeeModal from './Components/EmployeeModal';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { FaSearch, FaUsers } from "react-icons/fa";
+import { FaSearch, FaUsers, FaBuilding, FaStar } from "react-icons/fa";
 
 
 // This relative path is perfect for Vercel.
@@ -13,6 +13,8 @@ export const backendUrl = '/api/employee';
 const App = () => {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [sort, setSort] = useState("newest");
 
 
   // Debounce logic
@@ -45,11 +47,52 @@ const App = () => {
   }
 
 
+  // The full list, used for the stats row. It shares the cache with the
+  // unfiltered list query above, so it does not fetch twice.
+  async function fetchAllEmployees() {
+    const res = await fetch(backendUrl);
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to fetch employees");
+    }
+    return data;
+  }
+
+
   const { isPending, isError, data, error } = useQuery({
     queryKey: ["employee_details", debouncedSearch],
     queryFn: fetchEmployeeDetails,
     placeholderData: keepPreviousData,
   });
+
+  const { data: allEmployees = [] } = useQuery({
+    queryKey: ["employee_details", ""],
+    queryFn: fetchAllEmployees,
+  });
+
+
+  const employees = data || [];
+  const roles = [...new Set(allEmployees.map((e) => e.role).filter(Boolean))].sort();
+
+  const visibleEmployees = employees
+    .filter((e) => roleFilter === "all" || e.role === roleFilter)
+    .slice()
+    .sort((a, b) => {
+      if (sort === "name-asc") return (a.name || "").localeCompare(b.name || "");
+      if (sort === "name-desc") return (b.name || "").localeCompare(a.name || "");
+      if (sort === "oldest") return a.id - b.id;
+      return b.id - a.id; // Newest first. ids rise in creation order, as the model has no date field.
+    });
+
+  const totalEmployees = allEmployees.length;
+  const departmentCount = new Set(allEmployees.map((e) => e.role).filter(Boolean)).size;
+  const newestEmployee = [...allEmployees].sort((a, b) => b.id - a.id)[0];
+
+  const isFiltered = debouncedSearch.trim() !== "" || roleFilter !== "all";
+  const clearFilters = () => {
+    setSearch("");
+    setRoleFilter("all");
+  };
 
 
   return (
@@ -75,16 +118,66 @@ const App = () => {
         </div>
 
 
-        {/* Search Bar */}
-        <div className='relative max-w-md'>
-          <FaSearch className='absolute left-5 top-1/2 -translate-y-1/2 text-rose-300' />
-          <input
-            type="text"
-            placeholder="Search by name or email..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className='w-full pl-12 pr-5 py-3 rounded-full bg-white shadow-md shadow-rose-100 outline-none focus:ring-2 focus:ring-rose-300 placeholder:text-rose-300 text-rose-950'
-          />
+        {/* Stats row */}
+        <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
+          <div className='bg-white/90 rounded-3xl shadow-lg shadow-rose-100 px-5 py-4 flex items-center gap-4'>
+            <div className='w-11 h-11 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-lg shrink-0'><FaUsers /></div>
+            <div>
+              <p className='text-2xl font-bold text-rose-950 leading-none'>{totalEmployees}</p>
+              <p className='text-xs text-rose-400 mt-1'>Total employees</p>
+            </div>
+          </div>
+          <div className='bg-white/90 rounded-3xl shadow-lg shadow-rose-100 px-5 py-4 flex items-center gap-4'>
+            <div className='w-11 h-11 rounded-2xl bg-violet-100 text-violet-500 flex items-center justify-center text-lg shrink-0'><FaBuilding /></div>
+            <div>
+              <p className='text-2xl font-bold text-rose-950 leading-none'>{departmentCount}</p>
+              <p className='text-xs text-rose-400 mt-1'>Departments</p>
+            </div>
+          </div>
+          <div className='bg-white/90 rounded-3xl shadow-lg shadow-rose-100 px-5 py-4 flex items-center gap-4'>
+            <div className='w-11 h-11 rounded-2xl bg-amber-100 text-amber-500 flex items-center justify-center text-lg shrink-0'><FaStar /></div>
+            <div className='min-w-0'>
+              <p className='text-lg font-bold text-rose-950 leading-tight truncate'>{newestEmployee ? newestEmployee.name : '—'}</p>
+              <p className='text-xs text-rose-400 mt-1'>Newest employee</p>
+            </div>
+          </div>
+        </div>
+
+
+        {/* Search, filter and sort */}
+        <div className='flex flex-wrap items-center gap-3'>
+          <div className='relative flex-1 min-w-[220px]'>
+            <FaSearch className='absolute left-5 top-1/2 -translate-y-1/2 text-rose-300' />
+            <input
+              type="text"
+              placeholder="Search by name or email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className='w-full pl-12 pr-5 py-3 rounded-full bg-white shadow-md shadow-rose-100 outline-none focus:ring-2 focus:ring-rose-300 placeholder:text-rose-300 text-rose-950'
+            />
+          </div>
+          <select
+            aria-label='Filter by role'
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className='py-3 px-5 rounded-full bg-white shadow-md shadow-rose-100 outline-none focus:ring-2 focus:ring-rose-300 text-rose-950 text-sm font-semibold cursor-pointer'
+          >
+            <option value="all">All roles</option>
+            {roles.map((role) => (
+              <option key={role} value={role}>{role}</option>
+            ))}
+          </select>
+          <select
+            aria-label='Sort employees'
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className='py-3 px-5 rounded-full bg-white shadow-md shadow-rose-100 outline-none focus:ring-2 focus:ring-rose-300 text-rose-950 text-sm font-semibold cursor-pointer'
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name-asc">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+          </select>
         </div>
 
 
@@ -110,7 +203,7 @@ const App = () => {
 
           {/* 3. Success State */}
           {!isPending && !isError && (
-            <EmployeeTable employees={data} />
+            <EmployeeTable employees={visibleEmployees} isFiltered={isFiltered} onClearFilters={clearFilters} />
           )}
         </div>
 
