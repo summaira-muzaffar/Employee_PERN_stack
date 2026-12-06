@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import EmployeeTable from './Components/EmployeeTable';
 import EmployeeModal from './Components/EmployeeModal';
+import Auth from './pages/Auth';
+import { authFetch, clearToken } from './utils/auth';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { FaSearch, FaUsers, FaBuilding, FaStar } from "react-icons/fa";
 
@@ -11,6 +13,7 @@ export const backendUrl = '/api/employee';
 
 
 const App = () => {
+  const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem('employee-hub-user') || 'null'); } catch { return null; } });
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -35,7 +38,8 @@ const App = () => {
       : backendUrl;
 
 
-    const res = await fetch(url);
+    const res = await authFetch(url);
+    if (res.status === 401) { localStorage.removeItem('employee-hub-user'); setUser(null); return []; }
     const data = await res.json();
 
 
@@ -51,6 +55,7 @@ const App = () => {
   // unfiltered list query above, so it does not fetch twice.
   async function fetchAllEmployees() {
     const res = await fetch(backendUrl);
+    if (res.status === 401) { localStorage.removeItem('employee-hub-user'); setUser(null); return []; }
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data.error || "Failed to fetch employees");
@@ -61,7 +66,7 @@ const App = () => {
 
   const { isPending, isError, data, error } = useQuery({
     queryKey: ["employee_details", debouncedSearch],
-    queryFn: fetchEmployeeDetails,
+    queryFn: fetchEmployeeDetails,    enabled: !!user,
     placeholderData: keepPreviousData,
   });
 
@@ -97,7 +102,8 @@ const App = () => {
 
   return (
     <div className='min-h-screen bg-gradient-to-br from-rose-50 via-pink-50 to-violet-100 p-4 sm:p-8'>
-      <div className='max-w-5xl mx-auto space-y-6'>
+    if (!user) return <Auth onAuth={(u) => { localStorage.setItem('employee-hub-user', JSON.stringify(u)); setUser(u); }} />;
+    <div className='max-w-5xl mx-auto space-y-6'>
 
         {/* Header card */}
         <div className='bg-white/90 backdrop-blur rounded-3xl shadow-lg shadow-rose-100 px-6 py-6 sm:px-8 flex flex-wrap items-center justify-between gap-4'>
@@ -110,7 +116,11 @@ const App = () => {
               <p className='text-sm text-rose-400'>Your lovely little team, all in one place</p>
             </div>
           </div>
-          <EmployeeModal type='add'>
+          <div className='flex items-center gap-3'>
+        <span className='text-sm text-rose-400 hidden sm:block'>Signed in as <span className='font-semibold text-rose-950'>{user.email}</span></span>
+        <button type='button' onClick={() => { clearToken(); localStorage.removeItem('employee-hub-user'); setUser(null); }} className='px-4 py-2.5 rounded-full bg-white border border-rose-200 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition shadow-sm'>Log out</button>
+      </div>
+      <EmployeeModal type='add'>
             <button className='px-6 py-3 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold shadow-lg shadow-rose-200 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition'>
               + Add Employee
             </button>
