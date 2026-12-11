@@ -1,4 +1,12 @@
-# Employee Management System (PERN Stack)
+<div align="center">
+
+<h1>Employee Management System (PERN Stack)</h1>
+
+**Add, list, search, edit and delete employees, from a form to a database in four layers.**
+
+[Live Demo](https://employeepernstack.vercel.app/) · [What it does](#what-it-does) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [How to run it](#how-to-run-it)
+
+</div>
 
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?logo=postgresql&logoColor=white)](https://www.postgresql.org/) [![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/) [![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/) [![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 
