@@ -1,5 +1,9 @@
 # Employee Management System (PERN Stack)
 
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?logo=postgresql&logoColor=white)](https://www.postgresql.org/) [![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/) [![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/) [![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+
+**Live demo:** https://employeepernstack.vercel.app/
+
 ## What it does
 
 A full-stack CRUD application for managing employee records.
@@ -34,6 +38,17 @@ A full-stack CRUD application for managing employee records.
 - Docker runs each part of the app in its own container, a small isolated box.
 - Nginx (serves the frontend build, reverse-proxies `/api/` to the backend)
 - Nginx is a web server that sits in front of the app and routes requests.
+
+## How it works
+
+![Architecture](architecture.svg)
+
+- You enter an employee in the web form in frontend/, with name, email, age, role and salary.
+- React sends the details to the Express API at /api/employee.
+- The API checks the data, then Prisma saves it in PostgreSQL, in the employee_details table.
+- You can list all employees, search by name or role, edit a record, or delete it.
+- Nginx serves the frontend and passes API calls to the backend.
+- Docker Compose starts the frontend, backend and database together.
 
 ## How to run it
 
